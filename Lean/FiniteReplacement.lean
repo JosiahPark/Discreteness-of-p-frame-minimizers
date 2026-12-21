@@ -78,21 +78,25 @@ theorem nash_curve_ramification_obstruction
         False := by
   sorry
 
-/-- Distinction: the pure p-frame finite-replacement is a special case of the correlation potential
-    result, but with improved rank bound when the numerator is even or odd, and the multiplicity
-    condition recovers the b ≥ d case of the second paper. -/
-theorem distinction_from_pframe :
-    ∀ a b : ℕ, Nat.Coprime a b →
-      rankBound d a ≤ LBound d (2 * a * 1) := by
-  intro a b hab
-  -- |t|^a/b corresponds to P(t) = t of degree 1
+/-- L_d(q) is positive for d, q ≥ 1. -/
+lemma LBound_pos (d q : ℕ) (hd : 0 < d) (hq : 0 < q) : 0 < LBound d q := by
+  unfold LBound
+  have h1 : 0 < Nat.choose (d + q - 1) q := by
+    apply Nat.choose_pos
+    omega
+  have h2 : 0 ≤ Nat.choose (d + q - 2) (q - 1) := Nat.zero_le _
+  omega
+
+/-- The p-frame rankBound is at most the correlation LBound for degree 1. -/
+theorem distinction_from_pframe (a : ℕ) (ha : 0 < a) :
+    rankBound d a ≤ LBound d (2 * a) := by
   unfold rankBound LBound
   split_ifs with h
-  · -- a even
-    simp [Nat.choose_le_choose_of_le]
-    sorry -- combinatorial inequality
-  · -- a odd
-    sorry
+  · -- a even: choose(d+a-1, a) ≤ choose(d+2a-1, 2a)
+    have hle : d + a - 1 ≤ d + 2 * a - 1 := by omega
+    exact Nat.choose_mono hle (by omega)
+  · -- a odd: choose(d+2a-1, 2a) ≤ choose(d+2a-1, 2a) + ...
+    exact le_add_right _ _
 
 /-- Irrational finite-rank rigidity for p-frame (arXiv:2609.32973, Thm 1.2)
     and generalized in arXiv:2610.40475 Thm 3.3. -/
